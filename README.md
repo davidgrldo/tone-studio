@@ -1,5 +1,18 @@
 # Tone Studio
 
+## Kubernetes container
+
+The image built by `.github/workflows/container.yml` runs the Node service on
+port 4173. Set `HOST=0.0.0.0` inside Kubernetes; when using an HTTPS ingress,
+set `PUBLIC_ORIGIN` to its exact public origin so Host and API Origin checks
+accept it. Mount persistent storage at `/app/.data` for the saved song library,
+and a bounded temporary volume at `/app/.cache` for extraction jobs. The base
+image includes FFmpeg through `ffmpeg-static`; optional yt-dlp and Demucs are
+not included. Their endpoints report unavailable until those tools are added.
+
+The repository has no built-in authentication. Restrict access at the ingress
+before exposing upload and media-processing endpoints to the Internet.
+
 **Listen. Learn. Play.** A local music workspace for finding chords, separating vocals, identifying live chords, building progressions, and keeping a practice library.
 
 ## Features
