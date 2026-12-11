@@ -99,4 +99,3 @@ docs/                   Verification notes
 .cache/                 Temporary media/jobs (ignored)
 research/               Local investigation and sample reports (ignored)
 ```
-
