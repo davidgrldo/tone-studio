@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1419">
+  <meta name="description" content="Tone Studio, studio musik lokal untuk mencari chord, memisahkan vokal, mengenali chord dari mikrofon, menyusun progresi, dan menyimpan koleksi latihan.">
+  <title>Tone Studio — Local Music Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2387d9c3'/%3E%3Cpath d='M12 27V15m8 17V8m8 17V13' stroke='%230c1419' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/tools.css">
+  <link rel="stylesheet" href="/studio-ui.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/tools.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke konten</a>
+  <header class="header">
+    <a class="brand" href="/" aria-label="Tone Studio beranda"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Tone Studio<small>LOCAL MUSIC STUDIO</small></span></a>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" aria-label="Navigasi utama"><a href="/" data-nav="finder">Chord Finder</a><a href="/vocal-remover.html" data-nav="vocal">Vocal Remover</a><a href="/chord-identifier.html" data-nav="mic">Chord Identifier (Mic)</a><a href="/chord-progressions.html" data-nav="progressions">Progressions</a><a href="/songs.html" data-nav="library">Song Library</a></nav>
+    <div class="language-switch"><label for="language-select">Bahasa</label><select id="language-select"><option value="id" lang="id" data-i18n-skip>Indonesia</option><option value="en" lang="en" data-i18n-skip>English</option></select></div>
+  </header>
+  <main id="main">
+    <div id="finder-view">
+    <section class="intro">
+      <p class="eyebrow">CHORD FINDER</p>
+      <h1>Chord lagu, siap untuk latihan.</h1>
+      <p>Masukkan audio atau link YouTube. Hasil tersimpan otomatis, siap dibuka lagi untuk latihan.</p>
+    </section>
+    <section class="studio" id="studio" aria-label="Studio analisis chord">
+      <div class="studio-heading"><span>SUMBER AUDIO</span><span class="muted">Maks. 256 MB · 30 menit</span></div>
+      <form id="source-form" aria-label="Pilih sumber audio">
+        <fieldset id="source-fields">
+          <legend class="sr-only">Audio dari perangkat atau YouTube</legend>
+          <div class="source-grid">
+            <div id="dropzone" class="dropzone">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 22V5m-7 7 7-7 7 7M5 21v6h22v-6"/></svg>
+              <label for="audio-file" class="file-label" id="file-label">Pilih atau jatuhkan file audio</label>
+              <p id="file-hint">Audio atau video · MP3, WAV, M4A, MP4, FLAC, WebM</p>
+              <input id="audio-file" name="audio" type="file" accept="audio/*,.mp4,.m4a,.flac,.opus,.webm" aria-describedby="file-hint">
+            </div>
+            <span class="or">atau</span>
+            <div class="youtube-field">
+              <label for="youtube-url">Link YouTube</label>
+              <input id="youtube-url" name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="youtube-help">
+              <p id="youtube-help">Audio diambil oleh server lokal. Koneksi internet diperlukan.</p>
+              <button class="text-button" id="clear-source" type="button">Bersihkan pilihan</button>
+            </div>
+          </div>
+          <div class="source-actions"><button class="primary" type="submit" id="analyze">Temukan chord</button><button type="button" class="secondary" id="demo">Coba audio demo</button></div>
+        </fieldset>
+      </form>
+      <div class="progress-area" id="progress-area" hidden><label for="progress" id="progress-label">Membaca audio…</label><progress id="progress" max="100" value="0"></progress><button id="cancel" class="text-button" type="button">Batalkan</button></div>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+      <div class="privacy-note"><span aria-hidden="true">◇</span> Analisis di browser. Video dan file besar diekstrak oleh server di komputer ini. Audio tidak dikirim ke layanan analisis luar.</div>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="result-title" hidden>
+      <div class="result-header"><div><p class="eyebrow">HASIL CHORD</p><h2 id="result-title" tabindex="-1">Hasil chord</h2></div><div class="inline-actions"><button id="save-song" class="secondary" type="button">Simpan ulang</button><button id="export" class="secondary" type="button">Ekspor chord</button></div></div>
+      <p id="save-status" class="muted" role="status"></p>
+      <button id="reanalyze" class="text-button" type="button">Analisis ulang audio ini</button>
+      <div class="stats"><div><span>Estimasi nada dasar</span><strong id="key">—</strong></div><div><span>Segmen chord</span><strong id="chord-count">—</strong></div><div><span>Durasi audio</span><strong id="duration">—</strong></div><div><span>Waktu analisis</span><strong id="elapsed">—</strong></div></div>
+      <div class="player"><audio id="audio" controls preload="metadata" aria-label="Pemutar audio sumber"></audio><div class="player-note">Transpose mengubah nama chord; pitch audio tetap.</div></div>
+      <div class="toolbar">
+        <div class="segmented" aria-label="Mode chord"><button type="button" id="original" aria-pressed="true">Original</button><button type="button" id="beginner" aria-pressed="false">Pemula</button></div>
+        <div class="transpose"><button type="button" id="down" aria-label="Turunkan satu semitone">−</button><span>Transpose <strong id="transpose-value">0</strong></span><button type="button" id="up" aria-label="Naikkan satu semitone">+</button><button type="button" id="reset-transpose" class="text-button">Reset</button></div>
+        <div class="segmented" aria-label="Instrumen diagram"><button type="button" id="guitar" aria-pressed="true">Gitar</button><button type="button" id="piano" aria-pressed="false">Piano</button></div>
+      </div>
+      <p id="capo" class="capo" hidden></p>
+      <div class="chord-stage" id="chord-stage"></div>
+      <div class="timeline-heading"><div><h3>Timeline chord</h3><p class="muted">Pilih chord untuk pindah ke waktunya.</p></div><button id="timeline-follow" type="button" aria-pressed="true">Ikuti pemutaran</button></div>
+      <div class="timeline" id="timeline" aria-label="Timeline chord"></div>
+      <div class="timeline-pagination"><span id="timeline-range" class="muted" role="status"></span><div class="timeline-jump"><label for="timeline-page">Bagian</label><select id="timeline-page"></select></div><div class="inline-actions"><button id="timeline-prev" type="button" aria-label="Halaman chord sebelumnya">← Sebelumnya</button><button id="timeline-next" type="button" aria-label="Halaman chord berikutnya">Berikutnya →</button></div></div>
+      <details class="analysis-note"><summary>Tentang hasil deteksi</summary><p>Chord adalah estimasi. Vokal, perkusi, inversi, dan aransemen padat dapat memengaruhi hasil. Gunakan pendengaran Anda untuk memeriksa bagian yang kurang tepat.</p></details>
+      <button id="another" class="text-button" type="button">Analisis lagu lain</button>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title"><div class="about-intro"><p class="eyebrow">DARI REKAMAN KE LATIHAN</p><h2 id="about-title">Ruang kecil untuk<br>mendengar lebih dalam.</h2><p>Siapkan gitar atau keyboard.<br>Biarkan telinga menjadi pemeriksa terakhir.</p></div><div class="steps"><article><span>01</span><div><h3>Masukkan audio</h3><p>Pilih file dari perangkat, atau ambil audio dari link YouTube melalui server lokal.</p></div></article><article><span>02</span><div><h3>Temukan harmoninya</h3><p>Spektrum audio diubah menjadi pola nada untuk memperkirakan chord dan waktunya.</p></div></article><article><span>03</span><div><h3>Mainkan dengan caramu</h3><p>Ikuti timeline, lihat diagram, lalu gunakan transpose dan saran capo untuk latihan.</p></div></article></div></section>
+    </div>
+    <div id="tool-view" hidden></div>
+  </main>
+  <footer><span>Tone Studio</span><span class="muted">Listen. Learn. Play.</span></footer>
+</body>
+</html>
