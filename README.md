@@ -99,5 +99,3 @@ docs/                   Verification notes
 .cache/                 Temporary media/jobs (ignored)
 research/               Local investigation and sample reports (ignored)
 ```
-
-The original behavior study used [REA](https://github.com/morluto/rea) and the public [Swaram Chord Finder](https://ecoliving-tips.github.io/chord-finder.html). Tone Studio's UI and DSP are independently implemented; this is not an official Swaram distribution or its hosted AI model.
