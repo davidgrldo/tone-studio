@@ -1,6 +1,6 @@
 import {NOTES} from '../../public/music.js';
 
-// Independent DSP implementation. No remote model or reference-site code is used.
+// Local DSP implementation retained as a comparison baseline.
 function fft(re, im) {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {

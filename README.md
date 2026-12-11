@@ -83,7 +83,7 @@ node scripts/verify-samples.mjs '<local-audio-or-video-path>' '<youtube-video-ur
 node scripts/benchmark-chords.mjs
 ```
 
-These commands write local, ignored reports/media under `research/`. The sample benchmark expects the files produced by sample verification. No recordings or downloaded reference-site sources are included in this repository.
+These commands write local, ignored reports/media under `research/`. The sample benchmark expects the files produced by sample verification. Recordings and generated reports are excluded from Git.
 
 ## Project structure
 
@@ -97,5 +97,5 @@ tests/                  DSP, storage, migration, cache and DOM tests
 docs/                   Verification notes
 .data/                  Local library (ignored)
 .cache/                 Temporary media/jobs (ignored)
-research/               Local investigation and sample reports (ignored)
+research/               Local verification and sample reports (ignored)
 ```

@@ -38,4 +38,4 @@ The baseline analyzer in `tests/fixtures/analyzer-v1.mjs` is retained only for r
 
 ## Local-only artifacts
 
-Recorded audio, downloaded video/audio, saved library records, model/environment files, reference-site captures, and historical sample reports remain local and are excluded from Git. The repository contains source, test fixtures, and reusable setup/verification tools.
+Recorded audio, downloaded video/audio, saved library records, model/environment files, and generated sample reports remain local and are excluded from Git. The repository contains source, test fixtures, and reusable setup/verification tools.

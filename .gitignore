@@ -8,7 +8,7 @@ research/*sample*.m4a
 research/*sample*.f32
 research/*sample*.wav
 *.log
-# Local investigation captures, sample metadata and user media stay on this machine.
+# Local verification reports, sample metadata and user media stay on this machine.
 research/
 # One-off verification tools that rely on local captured jobs/browser state.
 scripts/verify-http.mjs

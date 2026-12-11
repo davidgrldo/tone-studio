@@ -1,7 +1,7 @@
 import {NOTES} from './music.js';
 import {DETECTION_VERSION} from './detection-version.js';
 
-// Independent DSP implementation. No remote model or reference-site code is used.
+// Local DSP implementation for chord analysis.
 function fft(re, im) {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
