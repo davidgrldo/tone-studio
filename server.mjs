@@ -10,7 +10,13 @@ import {handleMedia,PYTHON,restoreMediaJobs} from './media-service.mjs';
 import {createLibraryHandler} from './library-service.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url)), publicRoot=path.join(root,'public');
-const port=Number(process.env.PORT||4173), host='127.0.0.1';
+const port=Number(process.env.PORT||4173), host=process.env.HOST||'127.0.0.1';
+const publicOrigin=process.env.PUBLIC_ORIGIN||'';
+const externalURL=publicOrigin?new URL(publicOrigin):null;
+if(externalURL&&(externalURL.protocol!=='https:'||externalURL.origin!==publicOrigin))throw new Error('PUBLIC_ORIGIN must be an HTTPS origin');
+const allowedHosts=new Set([`${host}:${port}`,`localhost:${port}`,`127.0.0.1:${port}`]);
+const allowedOrigins=new Set([`http://${host}:${port}`,`http://localhost:${port}`,`http://127.0.0.1:${port}`]);
+if(externalURL){allowedHosts.add(externalURL.host);allowedOrigins.add(publicOrigin);}
 const handleLibrary=createLibraryHandler(path.join(root,'.data','library'));
 const ytBinary=process.env.YT_DLP_PATH||path.join(root,'.tools',process.platform==='win32'?'yt-dlp.exe':'yt-dlp');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
@@ -32,17 +38,16 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Permissions-Policy','camera=(), geolocation=(), microphone=(self)');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self'; connect-src 'self'; frame-ancestors 'none'");
-  const allowedHosts=new Set([`${host}:${port}`,`localhost:${port}`]);
   if(!allowedHosts.has(req.headers.host)){json(res,403,{error:'Host tidak diizinkan.'});return;}
   try {
     const url=new URL(req.url,`http://${host}:${port}`);
-    if(url.pathname.startsWith('/api/')&&req.headers.origin&&!new Set([`http://${host}:${port}`,`http://localhost:${port}`]).has(req.headers.origin)){json(res,403,{error:'Origin tidak diizinkan.'});return;}
+    if(url.pathname.startsWith('/api/')&&req.headers.origin&&!allowedOrigins.has(req.headers.origin)){json(res,403,{error:'Origin tidak diizinkan.'});return;}
     if(url.pathname==='/api/health'&&req.method==='GET'){json(res,200,{ok:true,youtube:existsSync(ytBinary),vocals:existsSync(PYTHON)});return;}
     if(await handleLibrary(req,res,url))return;
     if(await handleMedia(req,res,url))return;
     if(url.pathname==='/api/youtube'&&req.method==='POST') {
       const origin=req.headers.origin;
-      if(origin&&!new Set([`http://${host}:${port}`,`http://localhost:${port}`]).has(origin)){json(res,403,{error:'Origin tidak diizinkan.'});return;}
+      if(origin&&!allowedOrigins.has(origin)){json(res,403,{error:'Origin tidak diizinkan.'});return;}
       if(!req.headers['content-type']?.startsWith('application/json')){json(res,415,{error:'Gunakan JSON.'});return;}
       if(!existsSync(ytBinary)){json(res,503,{error:'yt-dlp belum tersedia. Jalankan npm run setup:youtube di folder project, lalu coba lagi.'});return;}
       if(youtubeBusy){json(res,409,{error:'Pengambilan YouTube lain masih berjalan. Tunggu hingga selesai.'});return;}

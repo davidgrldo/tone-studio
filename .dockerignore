@@ -1,0 +1,9 @@
+.git
+node_modules
+.data
+.cache
+.tools
+.venv
+research
+tests
+docs
