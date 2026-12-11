@@ -1,0 +1,20 @@
+node_modules/
+.tools/
+.cache/
+.venv/
+.data/
+outputs/
+research/*sample*.m4a
+research/*sample*.f32
+research/*sample*.wav
+*.log
+# Local investigation captures, sample metadata and user media stay on this machine.
+research/
+# One-off verification tools that rely on local captured jobs/browser state.
+scripts/verify-http.mjs
+scripts/verify-project-storage-browser.mjs
+.env
+.env.*
+!.env.example
+*.pem
+*.key

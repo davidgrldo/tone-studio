@@ -1,0 +1,20 @@
+import {mkdir,writeFile,chmod,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+const dir=new URL('../.tools/',import.meta.url);
+const name=process.platform==='win32'?'yt-dlp.exe':process.platform==='darwin'?'yt-dlp_macos':'yt-dlp_linux';
+const headers={'User-Agent':'chord-analyzer-local-setup'};
+async function fetchOK(url){const response=await fetch(url,{headers,signal:AbortSignal.timeout(180000)});if(!response.ok)throw new Error(`Unduhan gagal: HTTP ${response.status}`);return response;}
+console.log('Mengunduh yt-dlp dari rilis resmi GitHub…');
+const release=await (await fetchOK('https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest')).json();
+const asset=release.assets.find(a=>a.name===name), sums=release.assets.find(a=>a.name==='SHA2-256SUMS');
+if(!asset||!sums)throw new Error('Binary atau checksum platform tidak tersedia.');
+const checksums=await (await fetchOK(sums.browser_download_url)).text();
+const line=checksums.split('\n').find(line=>line.trim().split(/\s+/).at(-1).replace(/^\*/,'')===name);
+if(!line)throw new Error('Checksum tidak ditemukan.');
+const data=Buffer.from(await (await fetchOK(asset.browser_download_url)).arrayBuffer());
+if(createHash('sha256').update(data).digest('hex')!==line.split(/\s+/)[0])throw new Error('Checksum tidak cocok. Instalasi dibatalkan.');
+await mkdir(dir,{recursive:true});
+const target=new URL(process.platform==='win32'?'yt-dlp.exe':'yt-dlp',dir), temp=new URL('download.tmp',dir);
+await writeFile(temp,data);await rename(temp,target);if(process.platform!=='win32')await chmod(target,0o755);
+console.log(`yt-dlp ${release.tag_name} siap: ${fileURLToPath(target)}`);
